@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($stmt->fetch()) {
         if (password_verify($password, $hashed_password)) {
-            // ✅ Store session data
+            // Store session data
             $_SESSION['user_id']   = $id;
             $_SESSION['fullname']  = $fullname;
             $_SESSION['is_admin']  = $is_admin ? 1 : 0;

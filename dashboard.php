@@ -79,17 +79,51 @@ $conn->close();
         html {
             scroll-behavior: smooth;
         }
-        * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
-        body { background: linear-gradient(to right, rgb(99, 2, 2), rgb(141, 20, 20), rgb(192, 6, 6)); color:white; }
+        * { 
+            margin:0; 
+            padding:0; 
+            box-sizing:border-box; 
+            font-family: Arial, sans-serif; 
+        }
+        body { 
+            background: linear-gradient(to right, rgb(99, 2, 2), rgb(141, 20, 20), rgb(192, 6, 6)); 
+            color:white; 
+        }
         
-        .navbar { display:flex; justify-content:space-between; align-items:center; padding:15px 40px; background: linear-gradient(to right, rgb(99, 2, 2), rgb(141, 20, 20), rgb(192, 6, 6)); }
-        .logo { font-size:18px; font-weight:bold; }
-        .navlinks { list-style:none; display:flex; gap:20px; }
-        .navlinks a { color:white; text-decoration:none; }
-        .btn-outline { border:2px solid white; padding:6px 14px; border-radius:5px; }
-        .btn-outline:hover { background:white; color:rgb(99,2,2); }
+        .navbar { 
+            display:flex; 
+            justify-content:space-between; 
+            align-items:center; 
+            padding:15px 40px; 
+            background: linear-gradient(to right, rgb(99, 2, 2), rgb(141, 20, 20), rgb(192, 6, 6)); 
+        }
+        .logo { 
+            font-size:18px; 
+            font-weight:bold; 
+        }
+        .navlinks { 
+            list-style:none; 
+            display:flex; 
+            gap:20px; 
+        }
+        .navlinks a { 
+            color:white; 
+            text-decoration:none; 
+        }
+        .btn-outline { 
+            border:2px solid white; 
+            padding:6px 14px; 
+            border-radius:5px; 
+        }
+        .btn-outline:hover { 
+            background:white; 
+            color:rgb(99,2,2); 
+        }
 
-        .hero { text-align:center; padding:40px; }
+        .hero { 
+            text-align:center; 
+            padding:40px; 
+        }
         
         
         #profilePicInput {

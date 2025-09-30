@@ -2,7 +2,7 @@
 session_start();
 require_once 'db_connect.php';
 
-// ✅ Only allow logged-in admins
+//  Only allow logged-in admins
 if (!isset($_SESSION['user_id']) || $_SESSION['is_admin'] != 1) {
     header("Location: login.php");
     exit();
@@ -23,7 +23,7 @@ if (!is_dir($uploadDirThumbs)) mkdir($uploadDirThumbs, 0777, true);
 // === FORM HANDLING ===
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // 📌 Add Announcement
+    //  Add Announcement
     if (isset($_POST['add_announcement'])) {
         $title   = $conn->real_escape_string($_POST['ann_title']);
         $content = $conn->real_escape_string($_POST['ann_content']);
@@ -31,14 +31,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = "Announcement added successfully!";
     }
 
-    // 📌 Delete Announcement
+    //  Delete Announcement
     if (isset($_POST['delete_announcement'])) {
         $id = intval($_POST['announcement_id']);
         $conn->query("DELETE FROM announcement WHERE id=$id");
         $message = "Announcement deleted!";
     }
 
-    // 📌 Add Testimony
+    //  Add Testimony
     if (isset($_POST['add_testimony'])) {
         $user    = $conn->real_escape_string($_POST['test_user']);
         $messageText = $conn->real_escape_string($_POST['test_message']);
@@ -46,14 +46,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = "Testimony added!";
     }
 
-    // 📌 Delete Testimony
+    //  Delete Testimony
     if (isset($_POST['delete_testimony'])) {
         $id = intval($_POST['testimony_id']);
         $conn->query("DELETE FROM testimonies WHERE id=$id");
         $message = "Testimony deleted!";
     }
 
-    // 📌 Add Book
+    //  Add Book
     if (isset($_POST['add_book']) && isset($_FILES['book_file'])) {
         $title = $conn->real_escape_string($_POST['book_title']);
         $fileName = time() . "_" . basename($_FILES["book_file"]["name"]);
@@ -67,14 +67,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 📌 Delete Book
+    //  Delete Book
     if (isset($_POST['delete_book'])) {
         $id = intval($_POST['book_id']);
         $conn->query("DELETE FROM books WHERE id=$id");
         $message = "Book deleted!";
     }
 
-    // 📌 Add Video
+    //  Add Video
     if (isset($_POST['add_video']) && isset($_FILES['video_file'])) {
         $title = $conn->real_escape_string($_POST['video_title']);
 
@@ -97,14 +97,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 📌 Delete Video
+    //  Delete Video
     if (isset($_POST['delete_video'])) {
         $id = intval($_POST['video_id']);
         $conn->query("DELETE FROM videos WHERE id=$id");
         $message = "Video deleted!";
     }
 
-    // 📌 Handle Reply to Messages
+    //  Handle Reply to Messages
     if (isset($_POST['reply'], $_POST['message_id'])) {
         $reply = trim($_POST['reply']);
         $messageId = intval($_POST['message_id']);
@@ -466,7 +466,7 @@ $conn->close();
                                             </table>
                                             <?php endif; ?> 
                                         </section>
-    <!-- ✅ Messages (with replies built-in) -->
+    <!--  Messages (with replies built-in) -->
     <section id="messages" class="tab">
         <h2>📩 User Messages</h2>
         <?php if ($messages1): ?>

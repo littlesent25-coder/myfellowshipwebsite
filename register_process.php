@@ -7,10 +7,10 @@ $db   = 'bethel_experience';
 $user = 'root';
 $pass = '';
 
-// ✅ Create connection using MySQLi
+//  Create connection using MySQLi
 $conn = new mysqli($host, $user, $pass, $db);
 
-// ✅ Check connection
+//  Check connection
 if ($conn->connect_error) {
     $_SESSION['message'] = "❌ Connection failed: " . $conn->connect_error;
     header("Location: Registration.php");
@@ -30,7 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
 
-    // ✅ Basic validation
+    // Basic validation
     if (empty($fullname) || empty($email) || empty($password) || empty($confirm_password)) {
         $_SESSION['message'] = "⚠️ All fields are required.";
         header("Location: Registration.php");
@@ -49,7 +49,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit();
     }
 
-    // ✅ Check if email already exists
+    //  Check if email already exists
     $stmt = $conn->prepare("SELECT id FROM users WHERE email = ?");
     $stmt->bind_param("s", $email);
     $stmt->execute();
@@ -62,10 +62,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
     $stmt->close();
 
-    // ✅ Hash the password
+    // Hash the password
     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-    // ✅ Insert new user
+    // Insert new user
     $stmt = $conn->prepare("INSERT INTO users (fullname, email, password) VALUES (?, ?, ?)");
     $stmt->bind_param("sss", $fullname, $email, $hashed_password);
 
