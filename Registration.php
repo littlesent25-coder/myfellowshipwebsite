@@ -1,3 +1,11 @@
+
+
+<?php session_start(); ?>
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +14,24 @@
   <link rel="stylesheet" href="Landingpage.css">
   <link rel="stylesheet" href="register_process.php">
 </head>
+
+<style>
+  .form-message {
+    margin-top: 20px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+.form-message a {
+    color: yellow;
+    text-decoration: underline;
+}
+
+</style>
 <body>
 
 <!-- Navbar -->
@@ -29,6 +55,16 @@
     <input type="password" name="confirm_password" placeholder="Confirm Password" required>
     <button type="submit" class="btn">Register</button>
   </form>
+
+  <?php
+if (isset($_SESSION['message'])) {
+    echo "<div class='form-message'>" . $_SESSION['message'] . "</div>";
+    unset($_SESSION['message']); // clear after showing
+}
+?>
+
+
+
 </section>
 
 <footer>

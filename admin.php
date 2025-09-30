@@ -103,13 +103,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $conn->query("DELETE FROM videos WHERE id=$id");
         $message = "Video deleted!";
     }
+
+    // 📌 Handle Reply to Messages
+    if (isset($_POST['reply'], $_POST['message_id'])) {
+        $reply = trim($_POST['reply']);
+        $messageId = intval($_POST['message_id']);
+
+        if (!empty($reply)) {
+            $stmt = $conn->prepare("UPDATE messages SET reply = ?, replied_at = NOW() WHERE id = ?");
+            $stmt->bind_param("si", $reply, $messageId);
+            $stmt->execute();
+            $stmt->close();
+
+            header("Location: admin.php?success=1");
+            exit();
+        }
+    }
 }
+
+// if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply'], $_POST['message_id'])) {
+//     $messageId = intval($_POST['message_id']);
+//     $reply = $conn->real_escape_string($_POST['reply']);
+
+//     $conn->query("UPDATE messages SET reply = '$reply' WHERE id = $messageId");
+// }
+
 
 // === FETCH DATA ===
 $announcement = $conn->query("SELECT id, title, content, created_at FROM announcement ORDER BY created_at DESC")->fetch_all(MYSQLI_ASSOC);
 $books        = $conn->query("SELECT id, title, file_path, uploaded_at FROM books ORDER BY uploaded_at DESC")->fetch_all(MYSQLI_ASSOC);
 $videos       = $conn->query("SELECT id, title, video_path, thumbnail_path, created_at FROM videos ORDER BY created_at DESC")->fetch_all(MYSQLI_ASSOC);
 $testimonies  = $conn->query("SELECT id, user_name, message, created_at FROM testimonies ORDER BY created_at DESC")->fetch_all(MYSQLI_ASSOC);
+$messages1    = $conn->query("SELECT m.id, u.fullname, m.message, m.reply, m.created_at 
+                              FROM messages m 
+                              JOIN users u ON m.user_id = u.id 
+                              ORDER BY m.created_at DESC")->fetch_all(MYSQLI_ASSOC);
 
 $conn->close();
 ?>
@@ -185,15 +213,9 @@ $conn->close();
     }
 
     /* Tabs */
-    .tab{
-        display:none;
-    }
-    .tab.active{
-        display:block;
-    }
-    .tab h2{
-        margin:15px 0;
-    }
+    .tab{ display:none; }
+    .tab.active{ display:block; }
+    .tab h2{ margin:15px 0; }
 
     /* Forms */
     form{
@@ -210,7 +232,7 @@ $conn->close();
         border:1px solid #ccc;
         border-radius:5px;
     }
-    input[type="submit"]{
+    input[type="submit"], button{
         padding:8px 16px;
         background:rgb(141,20,20);
         color:white;
@@ -218,7 +240,7 @@ $conn->close();
         border-radius:5px;
         cursor:pointer;
     }
-    input[type="submit"]:hover{
+    input[type="submit"]:hover, button:hover{
         background:black;
     }
 
@@ -233,12 +255,8 @@ $conn->close();
         padding:10px;
         text-align:left;
     }
-    th{
-        background:#eee;
-    }
-    tr:nth-child(even){
-        background:#f9f9f9;
-    }
+    th{ background:#eee; }
+    tr:nth-child(even){ background:#f9f9f9; }
 
     /* Message */
     .message{
@@ -269,13 +287,13 @@ $conn->close();
 <body>
 <div class="container">
     <div class="navbar">
-    <div class="logo">Bethel Experience</div>
-    <ul class="navlinks">
-        <li><a href="index.php" class="pages active">Home</a></li>
-        <li><a href="logout.php" class="btn-outline">Logout</a></li>
-    </ul>
-    <div class="hamburger">☰</div>
-</div>
+        <div class="logo">Bethel Experience</div>
+        <ul class="navlinks">
+            <li><a href="index.php" class="pages active">Home</a></li>
+            <li><a href="logout.php" class="btn-outline">Logout</a></li>
+        </ul>
+        <div class="hamburger">☰</div>
+    </div>
 
     <h1>Admin Dashboard</h1>
     <?php if ($message): ?><div class="message"><?= htmlspecialchars($message) ?></div><?php endif; ?>
@@ -285,126 +303,197 @@ $conn->close();
         <a href="javascript:void(0)" data-tab="testimonies" onclick="showTab('testimonies')">Testimonies</a>
         <a href="javascript:void(0)" data-tab="videos" onclick="showTab('videos')">Videos</a>
         <a href="javascript:void(0)" data-tab="books" onclick="showTab('books')">Books</a>
+        <a href="javascript:void(0)" data-tab="messages" onclick="showTab('messages')">Messages</a>
         <a href="logout.php">Logout</a>
     </div>
 
-    <!-- Announcements -->
-    <section id="announcements" class="tab">
-       <h2>📢 Manage Announcements</h2>
-        <form method="post">
-            <input type="hidden" name="add_announcement" value="1">
-            <label>Title</label><input type="text" name="ann_title" required>
-            <label>Content</label><textarea name="ann_content" rows="4" required></textarea>
-            <input type="submit" value="Add Announcement">
-        </form>
-        <?php if (!$announcement): ?><p>No announcements yet.</p>
+    <!-- Announcements --> 
+     <section id="announcements" class="tab"> 
+        <h2>📢 Manage Announcements</h2> 
+        <form method="post"> 
+            <input type="hidden" name="add_announcement" value="1"> 
+            <label>Title</label>
+            <input type="text" name="ann_title" required> 
+            <label>Content</label>
+            <textarea name="ann_content" rows="4" required></textarea> <input type="submit" value="Add Announcement"> 
+        </form> <?php if (!$announcement): ?><p>No announcements yet.</p> <?php else: ?> 
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Content</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                </tr> <?php foreach ($announcement as $a): ?> 
+                    <tr> 
+                        <td><?= $a['id'] ?></td> 
+                        <td><?= htmlspecialchars($a['title']) ?></td> 
+                        <td><?= htmlspecialchars($a['content']) ?></td> 
+                        <td><?= $a['created_at'] ?></td> 
+                        <td> 
+                            <form method="post" style="display:inline"> 
+                                <input type="hidden" name="delete_announcement" value="1"> 
+                                <input type="hidden" name="announcement_id" value="<?= $a['id'] ?>"> 
+                                <input type="submit" value="Delete"> 
+                            </form> 
+                        </td> 
+                    </tr><?php endforeach; ?> 
+                </table>
+                <?php endif; ?> 
+            </section> 
+            <!-- Testimonies --> 
+             <section id="testimonies" class="tab"> 
+                <h2>💬 Manage Testimonies</h2> 
+                <form method="post"> 
+                    <input type="hidden" name="add_testimony" value="1"> 
+                    <label>User Name</label>
+                    <input type="text" name="test_user" required> 
+                    <label>Message</label>
+                    <textarea name="test_message" rows="4" required></textarea> 
+                    <input type="submit" value="Add Testimony"> 
+                </form> 
+                <?php if (!$testimonies): ?>
+                    <p>No testimonies yet.</p> 
+                    <?php else: ?> 
+
+                        <table>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Message</th>
+                                <th>Created</th>
+                                <th>Action</th>
+                            </tr> 
+                            <?php foreach ($testimonies as $t): ?> 
+                                <tr> 
+                                    <td><?= $t['id'] ?></td> 
+                                    <td><?= htmlspecialchars($t['user_name']) ?></td> 
+                                    <td><?= htmlspecialchars($t['message']) ?></td> 
+                                    <td><?= $t['created_at'] ?></td> 
+                                    <td> 
+                                        <form method="post" style="display:inline"> 
+                                            <input type="hidden" name="delete_testimony" value="1"> 
+                                            <input type="hidden" name="testimony_id" value="<?= $t['id'] ?>"> 
+                                            <input type="submit" value="Delete"> 
+                                        </form> 
+                                    </td> 
+                                </tr>
+                                <?php endforeach; ?> 
+                            </table>
+                            <?php endif; ?> 
+                        </section> 
+                        <!-- Videos --> 
+                         <section id="videos" class="tab"> 
+                            <h2>🎬 Manage Videos</h2> 
+                            <form method="post" enctype="multipart/form-data"> 
+                                <input type="hidden" name="add_video" value="1"> 
+                                <label>Title</label>
+                                <input type="text" name="video_title" required> 
+                                <label>Upload Video</label>
+                                <input type="file" name="video_file" accept="video/mp4" required> 
+                                <label>Thumbnail (optional)</label>
+                                <input type="file" name="video_thumb" accept="image/*"> 
+                                <input type="submit" value="Upload Video"> 
+                            </form> 
+                            <?php if (!$videos): ?>
+                                <p>No videos yet.</p> 
+                                <?php else: ?> 
+                                    <table>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Title</th>
+                                            <th>Video</th>
+                                            <th>Thumb</th>
+                                            <th>Created</th>
+                                            <th>Action</th>
+                                        </tr> 
+                                        <?php foreach ($videos as $v): ?> 
+                                            <tr> 
+                                                <td><?= $v['id'] ?></td> 
+                                                <td><?= htmlspecialchars($v['title']) ?></td> 
+                                                <td><a href="<?= $v['video_path'] ?>" target="_blank">View</a></td> 
+                                                <td><?php if ($v['thumbnail_path']): ?><img src="<?= $v['thumbnail_path'] ?>" width="80"><?php endif; ?></td> 
+                                                <td><?= $v['created_at'] ?></td> 
+                                                <td> 
+                                                    <form method="post" style="display:inline"> 
+                                                        <input type="hidden" name="delete_video" value="1"> 
+                                                        <input type="hidden" name="video_id" value="<?= $v['id'] ?>"> 
+                                                        <input type="submit" value="Delete"> 
+                                                    </form> 
+                                                </td> 
+                                            </tr>
+                                        <?php endforeach; ?> 
+                                    </table>
+                                    <?php endif; ?> 
+                                </section> 
+                                <!-- Books --> 
+                                 <section id="books" class="tab"> 
+                                    <h2>📚 Manage Books</h2> 
+                                    <form method="post" enctype="multipart/form-data"> 
+                                        <input type="hidden" name="add_book" value="1"> 
+                                        <label>Title</label>
+                                        <input type="text" name="book_title" required> 
+                                        <label>Upload Book (PDF)</label>
+                                        <input type="file" name="book_file" accept="application/pdf" required> 
+                                        <input type="submit" value="Upload Book"> 
+                                    </form> 
+                                    <?php if (!$books): ?>
+                                        <p>No books yet.</p> 
+                                        <?php else: ?> 
+                                            <table>
+                                                <tr>
+                                                    <th>ID</th>
+                                                    <th>Title</th>
+                                                    <th>File</th>
+                                                    <th>Uploaded</th>
+                                                    <th>Action</th>
+                                                </tr> 
+                                            <?php foreach ($books as $b): ?> 
+                                                <tr> 
+                                                    <td><?= $b['id'] ?></td> 
+                                                    <td><?= htmlspecialchars($b['title']) ?></td> 
+                                                    <td><a href="<?= $b['file_path'] ?>" target="_blank">Download</a></td> 
+                                                    <td><?= $b['uploaded_at'] ?></td> 
+                                                    <td> 
+                                                        <form method="post" style="display:inline"> 
+                                                            <input type="hidden" name="delete_book" value="1"> 
+                                                            <input type="hidden" name="book_id" value="<?= $b['id'] ?>"> 
+                                                            <input type="submit" value="Delete"> 
+                                                        </form> 
+                                                    </td> 
+                                                </tr>
+                                                <?php endforeach; ?> 
+                                            </table>
+                                            <?php endif; ?> 
+                                        </section>
+    <!-- ✅ Messages (with replies built-in) -->
+    <section id="messages" class="tab">
+        <h2>📩 User Messages</h2>
+        <?php if ($messages1): ?>
+            <?php foreach ($messages1 as $msg): ?>
+                <div style="border:1px solid #ccc; padding:15px; margin:15px 0; border-radius:8px; background:#f9f9f9; color:#000;">
+                    <p><b><?= htmlspecialchars($msg['fullname']) ?></b> 
+                       <small>(<?= $msg['created_at'] ?>)</small></p>
+                    <p><i>User:</i> <?= nl2br(htmlspecialchars($msg['message'])) ?></p>
+
+                    <?php if ($msg['reply']): ?>
+                        <p style="color:green;"><b>✅ Admin Reply:</b> <?= nl2br(htmlspecialchars($msg['reply'])) ?></p>
+                    <?php else: ?>
+                        <form method="POST" style="margin-top:10px;">
+                            <input type="hidden" name="message_id" value="<?= $msg['id'] ?>">
+                            <textarea name="reply" rows="3" placeholder="Type reply..." required style="width:100%; padding:8px; border-radius:5px;"></textarea>
+                            <button type="submit">Reply</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
         <?php else: ?>
-        <table><tr><th>ID</th><th>Title</th><th>Content</th><th>Created</th><th>Action</th></tr>
-            <?php foreach ($announcement as $a): ?>
-            <tr>
-                <td><?= $a['id'] ?></td>
-                <td><?= htmlspecialchars($a['title']) ?></td>
-                <td><?= htmlspecialchars($a['content']) ?></td>
-                <td><?= $a['created_at'] ?></td>
-                <td>
-                    <form method="post" style="display:inline">
-                        <input type="hidden" name="delete_announcement" value="1">
-                        <input type="hidden" name="announcement_id" value="<?= $a['id'] ?>">
-                        <input type="submit" value="Delete">
-                    </form>
-                </td>
-            </tr><?php endforeach; ?>
-        </table><?php endif; ?>
+            <p>No messages yet.</p>
+        <?php endif; ?>
+
+        
     </section>
 
-    <!-- Testimonies -->
-    <section id="testimonies" class="tab">
-        <h2>💬 Manage Testimonies</h2>
-        <form method="post">
-            <input type="hidden" name="add_testimony" value="1">
-            <label>User Name</label><input type="text" name="test_user" required>
-            <label>Message</label><textarea name="test_message" rows="4" required></textarea>
-            <input type="submit" value="Add Testimony">
-        </form>
-        <?php if (!$testimonies): ?><p>No testimonies yet.</p>
-        <?php else: ?>
-        <table><tr><th>ID</th><th>User</th><th>Message</th><th>Created</th><th>Action</th></tr>
-            <?php foreach ($testimonies as $t): ?>
-            <tr>
-                <td><?= $t['id'] ?></td>
-                <td><?= htmlspecialchars($t['user_name']) ?></td>
-                <td><?= htmlspecialchars($t['message']) ?></td>
-                <td><?= $t['created_at'] ?></td>
-                <td>
-                    <form method="post" style="display:inline">
-                        <input type="hidden" name="delete_testimony" value="1">
-                        <input type="hidden" name="testimony_id" value="<?= $t['id'] ?>">
-                        <input type="submit" value="Delete">
-                    </form>
-                </td>
-            </tr><?php endforeach; ?>
-        </table><?php endif; ?>
-    </section>
-
-    <!-- Videos -->
-    <section id="videos" class="tab">
-        <h2>🎬 Manage Videos</h2>
-        <form method="post" enctype="multipart/form-data">
-            <input type="hidden" name="add_video" value="1">
-            <label>Title</label><input type="text" name="video_title" required>
-            <label>Upload Video</label><input type="file" name="video_file" accept="video/mp4" required>
-            <label>Thumbnail (optional)</label><input type="file" name="video_thumb" accept="image/*">
-            <input type="submit" value="Upload Video">
-        </form>
-        <?php if (!$videos): ?><p>No videos yet.</p>
-        <?php else: ?>
-        <table><tr><th>ID</th><th>Title</th><th>Video</th><th>Thumb</th><th>Created</th><th>Action</th></tr>
-            <?php foreach ($videos as $v): ?>
-            <tr>
-                <td><?= $v['id'] ?></td>
-                <td><?= htmlspecialchars($v['title']) ?></td>
-                <td><a href="<?= $v['video_path'] ?>" target="_blank">View</a></td>
-                <td><?php if ($v['thumbnail_path']): ?><img src="<?= $v['thumbnail_path'] ?>" width="80"><?php endif; ?></td>
-                <td><?= $v['created_at'] ?></td>
-                <td>
-                    <form method="post" style="display:inline">
-                        <input type="hidden" name="delete_video" value="1">
-                        <input type="hidden" name="video_id" value="<?= $v['id'] ?>">
-                        <input type="submit" value="Delete">
-                    </form>
-                </td>
-            </tr><?php endforeach; ?>
-        </table><?php endif; ?>
-    </section>
-
-    <!-- Books -->
-    <section id="books" class="tab">
-        <h2>📚 Manage Books</h2>
-        <form method="post" enctype="multipart/form-data">
-            <input type="hidden" name="add_book" value="1">
-            <label>Title</label><input type="text" name="book_title" required>
-            <label>Upload Book (PDF)</label><input type="file" name="book_file" accept="application/pdf" required>
-            <input type="submit" value="Upload Book">
-        </form>
-        <?php if (!$books): ?><p>No books yet.</p>
-        <?php else: ?>
-        <table><tr><th>ID</th><th>Title</th><th>File</th><th>Uploaded</th><th>Action</th></tr>
-            <?php foreach ($books as $b): ?>
-            <tr>
-                <td><?= $b['id'] ?></td>
-                <td><?= htmlspecialchars($b['title']) ?></td>
-                <td><a href="<?= $b['file_path'] ?>" target="_blank">Download</a></td>
-                <td><?= $b['uploaded_at'] ?></td>
-                <td>
-                    <form method="post" style="display:inline">
-                        <input type="hidden" name="delete_book" value="1">
-                        <input type="hidden" name="book_id" value="<?= $b['id'] ?>">
-                        <input type="submit" value="Delete">
-                    </form>
-                </td>
-            </tr><?php endforeach; ?>
-        </table><?php endif; ?>
-    </section>
 </div>
 </body>
 </html>

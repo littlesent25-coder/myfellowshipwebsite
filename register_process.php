@@ -1,5 +1,7 @@
 <?php
 
+session_start();
+
 $host = 'localhost';
 $db   = 'bethel_experience';
 $user = 'root';
@@ -10,7 +12,9 @@ $conn = new mysqli($host, $user, $pass, $db);
 
 // ✅ Check connection
 if ($conn->connect_error) {
-    die("❌ Connection failed: " . $conn->connect_error);
+    $_SESSION['message'] = "❌ Connection failed: " . $conn->connect_error;
+    header("Location: Registration.php");
+    exit();
 }
 
 function test_input($data) {
@@ -28,15 +32,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // ✅ Basic validation
     if (empty($fullname) || empty($email) || empty($password) || empty($confirm_password)) {
-        die("All fields are required.");
+        $_SESSION['message'] = "⚠️ All fields are required.";
+        header("Location: Registration.php");
+        exit();
     }
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        die("Invalid email format.");
+        $_SESSION['message'] = "⚠️ Invalid email format.";
+        header("Location: Registration.php");
+        exit();
     }
 
     if ($password !== $confirm_password) {
-        die("Passwords do not match.");
+        $_SESSION['message'] = "⚠️ Passwords do not match.";
+        header("Location: Registration.php");
+        exit();
     }
 
     // ✅ Check if email already exists
@@ -46,7 +56,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $stmt->store_result(); // Needed for num_rows
 
     if ($stmt->num_rows > 0) {
-        die("This email is already registered.");
+        $_SESSION['message'] = "⚠️ This email is already registered.";
+        header("Location: Registration.php");
+        exit();
     }
     $stmt->close();
 
@@ -59,15 +71,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 
     if ($stmt->execute()) {
-        echo "✅ Registration successful! <a href='login.php'>Click here to login</a>";
+        $_SESSION['message'] = "Registration successful! <a href='login.php'>Click here to login</a>";
     } else {
-        echo "❌ Registration failed: " . $stmt->error;
+        $_SESSION['message'] = "Registration failed: " . $stmt->error;
     }
 
     $stmt->close();
     $conn->close();
+
+    header("Location: Registration.php");
+    exit();
 } else {
-    echo "Invalid request.";
+    $_SESSION['message'] = "⚠️ Invalid request.";
+    header("Location: Registration.php");
+    exit();
 }
 
 ?>
