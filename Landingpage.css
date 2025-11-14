@@ -274,37 +274,50 @@ footer{
 
 /* Books Section */
 .books {
+    position: relative; /* ✅ Needed for the overlay (::before) to stay inside */
     padding: 60px 20px;
     text-align: center;
-    background: linear-gradient(to right, rgb(99, 2, 2), rgb(141, 20, 20), rgb(192, 6, 6));
+    background: url(fellow3.jpg) no-repeat center center/cover;
+    height: 150vh;
     color: white;
+    overflow: hidden; /* Keeps overlay neat inside */
 }
 
+
+/* Keep headings above the overlay */
 .books h2 {
     font-size: 36px;
     margin-bottom: 40px;
+    position: relative;
+    z-index: 2;
 }
 
+/* Book grid container */
 .book-grid {
+    position: relative; /* ✅ Keeps grid above overlay */
+    z-index: 2;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 30px;
     padding: 0 20px;
 }
 
+/* Each book item */
 .book-item {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(255, 255, 255, 0.1);
     padding: 20px;
     border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+/* Hover glow effect */
 .book-item:hover {
-    transform: scale(1.03);
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+    transform: scale(1.05);
+    box-shadow: 0 0 25px rgba(255, 0, 0, 0.5);
 }
 
+/* Book image */
 .book-item img {
     width: 100%;
     height: auto;
@@ -312,12 +325,14 @@ footer{
     margin-bottom: 15px;
 }
 
+/* Book title */
 .book-item h3 {
     font-size: 18px;
     margin-bottom: 10px;
-    color: white;
+    color: red;
 }
 
+/* Responsive styles for mobile */
 @media (max-width: 768px) {
     .books h2 {
         font-size: 24px;
@@ -330,23 +345,60 @@ footer{
 
 /* Register Form */
 .register-section {
+    position: relative;
     padding: 60px 20px;
     text-align: center;
     color: white;
-    background: linear-gradient(to right, rgb(99, 2, 2), rgb(141, 20, 20), rgb(192, 6, 6));
+    background: url(rrr.jpg) no-repeat center center/cover;
+    height: 150vh;
+    overflow: hidden;
+    animation: changeBg 30s infinite ease-in-out;
+}
+
+.register-section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(127, 36, 36, 0.6);
+    z-index: 1;
 }
 
 .register-section h2 {
     font-size: 32px;
     margin-bottom: 30px;
+    position: relative;
+    z-index: 2;
 }
 
+/* ✨ Red & White Shining Box for the Form */
 .register-form {
+    position: relative;
+    z-index: 2;
     max-width: 400px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 15px;
+    padding: 30px 25px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,0,0,0.2));
+    border: 2px solid red;
+    border-radius: 15px;
+    box-shadow: 0 0 25px rgba(255,0,0,0.6), 0 0 50px rgba(255,255,255,0.4);
+    backdrop-filter: blur(4px);
+    animation: glow 3s infinite alternate;
+}
+
+/* ✨ Shining effect animation */
+@keyframes glow {
+    from {
+        box-shadow: 0 0 15px rgba(255,0,0,0.5), 0 0 30px rgba(255,255,255,0.2);
+    }
+    to {
+        box-shadow: 0 0 35px rgba(255,0,0,0.8), 0 0 70px rgba(255,255,255,0.5);
+    }
 }
 
 .register-form input {
@@ -369,8 +421,16 @@ footer{
 }
 
 .register-form button:hover {
-    background-color: black;
+    background-color: red;
     color: white;
+}
+
+/* Background Animation */
+@keyframes changeBg {
+  0% { background-image: url(rrr.jpg); }
+  33% { background-image: url(worship.jpg); }
+  66% { background-image: url(steve.jpg); }
+  100% { background-image: url(ai.jpg); }
 }
 
 /* Mobile */
@@ -380,74 +440,97 @@ footer{
     }
 
     .register-form {
-        padding: 0 10px;
+        padding: 20px;
     }
 }
 
 
-
-/* ========== Videos Page ========== */
 .videos {
+    position: relative; /* allows overlays or absolute elements to work properly */
     padding: 60px 20px;
     text-align: center;
-    background: linear-gradient(to right, rgb(99, 2, 2), rgb(141, 20, 20), rgb(192, 6, 6));
-    color: white;
+    background: url(fellow3.jpg) no-repeat center center/cover;
+    height: 150vh;
+    color: red;
+    overflow: hidden;
 }
 
 .videos h2 {
     font-size: 36px;
     margin-bottom: 40px;
+    position: relative;
+    z-index: 2; /* keeps text above overlay */
 }
-.video-grid, .book-grid {
+
+/* 🎥 Grid for videos (and books if shared) */
+.video-grid,
+.book-grid {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 20px;
     padding: 20px;
 }
 
-
+/* 🎬 Video card */
 .video-item {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(255, 255, 255, 0.08);
     padding: 20px;
     border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    backdrop-filter: blur(5px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(6px);
 }
 
-.video-item iframe {
-    width: 100%;
-    height: 200px;
-    border-radius: 8px;
-    margin-bottom: 15px;
-    outline: none;
-}
-
-
+/* Video hover effect */
 .video-item:hover {
-    transform: scale(1.03);
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+    transform: scale(1.05);
+    box-shadow: 0 0 25px rgba(255, 0, 0, 0.4);
 }
 
+/* Iframe and video styling */
+.video-item iframe,
 .video-item video {
     width: 100%;
     height: 200px;
     border-radius: 8px;
     margin-bottom: 15px;
     outline: none;
+    border: none;
 }
 
+/* Caption / description */
 .video-item p {
     font-size: 18px;
-    color: white;
+    color: red;
 }
 
-/* Responsive text scaling */
-@media (max-width: 1024px) {
-   
+/* ============================
+   📱 TABLET (max-width: 992px)
+   ============================ */
+@media (max-width: 992px) {
+
+    .videos {
+        padding: 50px 15px;
+        height: auto; /* prevents huge empty space */
+        background-position: center;
+    }
 
     .videos h2 {
         font-size: 30px;
+    }
+
+    .video-grid,
+    .book-grid {
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px;
+        padding: 15px;
+    }
+
+    .video-item iframe,
+    .video-item video {
+        height: 180px;
     }
 
     .video-item p {
@@ -455,20 +538,50 @@ footer{
     }
 }
 
-@media (max-width: 768px) {
-  
+/* ============================
+   📱 MOBILE (max-width: 600px)
+   ============================ */
+@media (max-width: 600px) {
+
     .videos {
         padding: 40px 10px;
+        height: auto;
+        text-align: center;
+
+        /* FIX: Background image not showing properly */
+        background-image: url(fellow3.jpg);
+        background-size: contain;         /* ensures full image is visible */
+        background-repeat: no-repeat;
+        background-position: top center;
+        background-color: black;          /* fills empty gaps */
     }
 
     .videos h2 {
-        font-size: 24px;
+        font-size: 26px;
+        margin-bottom: 25px;
+    }
+
+    .video-grid,
+    .book-grid {
+        grid-template-columns: 1fr; /* One column mobile */
+        gap: 15px;
+        padding: 10px;
+    }
+
+    .video-item {
+        padding: 15px;
+    }
+
+    .video-item iframe,
+    .video-item video {
+        height: 160px; /* Smaller video height for phones */
     }
 
     .video-item p {
-        font-size: 14px;
+        font-size: 15px;
     }
 }
+
 
 
 

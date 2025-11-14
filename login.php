@@ -19,10 +19,12 @@ if (isset($_SESSION['user_id'])) {
   <link rel="stylesheet" href="Landingpage.css">
   <style>
     body {
-      background: linear-gradient(to right, rgb(99,2,2), rgb(141,20,20), rgb(192,6,6));
+      /* background: linear-gradient(to right, rgb(99,2,2), rgb(141,20,20), rgb(192,6,6)); */
       font-family: Arial, Helvetica, sans-serif;
       color: white;
       margin: 0;
+      background: url(fellow.jpg) no-repeat center center/cover;
+      animation: changeAg 30s infinite ease-in-out;
     }
 
     /* Navbar */
@@ -132,6 +134,13 @@ if (isset($_SESSION['user_id'])) {
       background: linear-gradient(to right, rgb(99,2,2), rgb(141,20,20), rgb(192,6,6));
       font-size: 14px;
     }
+
+    @keyframes changeAg {
+      0% { background-image: url(fellow.jpg); }
+      33% { background-image: url(worship.jpg); }
+      66% { background-image: url(steve.jpg); }
+      100% { background-image: url(rrr.jpg); }
+}
   </style>
 </head>
 <body>
